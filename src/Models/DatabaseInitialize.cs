@@ -122,8 +122,19 @@ public class DatabaseInitialize
     {
         if (!await _context.Proposal.AnyAsync())
         {
+            // Include principals added by this seed before the shared SaveChangesAsync.
+            var persons = _context.Person.Local.ToList();
+            if (persons.Count == 0)
+                persons = await _context.Person.ToListAsync();
+
+            var items = _context.Item.Local.ToList();
+            if (items.Count == 0)
+                items = await _context.Item.ToListAsync();
+
             var proposalFakeList = ProposalFakeModel.GetProposalFakeModelList(
-                Constants.QtInitialFakeRegisters
+                Constants.QtInitialFakeRegisters,
+                persons,
+                items
             );
             await _context.Proposal.AddRangeAsync(proposalFakeList);
         }
